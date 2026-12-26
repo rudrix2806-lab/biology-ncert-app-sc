@@ -109,7 +109,7 @@ function subscribeMessages() {
   });
 }
 async function enterChat(user) {
-  currentUser = user; currentName = getDisplayName(user); chatUserLabel.textContent = currentName; showChat();
+  currentUser = user; currentName = getDisplayName(user); chatUserLabel.textContent = currentName; showChat(); if (window.BioCall) window.BioCall.connect(sb, currentUser, currentName);
   if (loadedForUserId !== user.id) { loadedForUserId = user.id; await loadMessages(); subscribeMessages(); } else scrollToBottom();
 }
 function renderChapters(query = "") {
@@ -143,9 +143,9 @@ titleEl.addEventListener("click", async () => {
 });
 backBtn.addEventListener("click", () => { document.getElementById("password").value = ""; loginMsg.textContent = ""; showStudy(); });
 chatBackBtn.addEventListener("click", showStudy);
-videoBtn.addEventListener("click", () => showToast("Video call Phase 4 mein judega."));
+videoBtn.addEventListener("click", () => { if (window.BioCall) window.BioCall.start(sb, currentUser, currentName); else showToast("Call loading..."); });
 logoutBtn.addEventListener("click", async () => {
-  if (realtimeChannel && sb) { sb.removeChannel(realtimeChannel); realtimeChannel = null; }
+  if (realtimeChannel && sb) { sb.removeChannel(realtimeChannel); realtimeChannel = null; } if (window.BioCall) window.BioCall.disconnect();
   if (sb) { try { await sb.auth.signOut(); } catch (_) {} }
   currentUser = null; currentName = ""; loadedForUserId = null; renderedIds.clear(); lastDateKey = "";
   chatMessagesEl.innerHTML = ""; chatInput.value = ""; chatInput.style.height = "auto";
