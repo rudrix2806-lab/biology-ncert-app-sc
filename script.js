@@ -65,7 +65,7 @@ function formatDateLabel(d) {
   if (key === getDateKey(yest)) return "Yesterday";
   return d.toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" });
 }
-function formatTime(iso) { const d = iso ? new Date(iso) : new Date(); return Number.isNaN(d.getTime()) ? "" : d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }); }
+function formatTime(iso) { const d = iso ? new Date(iso) : new Date(); return Number.isNaN(d.getTime()) ? "" : d.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", hour12: true }).toUpperCase(); }
 function scrollToBottom() { chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight; }
 function showChatEmpty(text) { chatMessagesEl.innerHTML = ""; const p = document.createElement("p"); p.className = "chat-empty"; p.textContent = text; chatMessagesEl.appendChild(p); }
 function appendMessage(msg, shouldAutoScroll = true) {
