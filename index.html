@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Biology NCERT</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="study-screen">
+    <header class="topbar">
+      <h1 id="app-title" class="app-title">Biology NCERT</h1>
+      <span class="class-badge">Class 11</span>
+    </header>
+
+    <div class="content">
+      <input
+        id="chapter-search"
+        class="search-input"
+        type="search"
+        placeholder="Search chapters..."
+        autocomplete="off"
+      >
+      <section id="chapter-list" class="chapter-list"></section>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+  </main>
+
+  <section id="vault-screen" class="vault-screen hidden">
+    <div class="vault-card">
+      <div class="vault-badge" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="4" y="11" width="16" height="10" rx="2"></rect>
+          <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+        </svg>
+      </div>
+      <h2 class="vault-title">Member Access</h2>
+      <p class="vault-sub">Authorized accounts only</p>
+
+      <form id="login-form" autocomplete="off">
+        <label class="field-label" for="username">Username</label>
+        <input
+          id="username"
+          class="vault-input"
+          type="text"
+          placeholder="Enter username"
+          autocapitalize="none"
+          autocomplete="off"
+        >
+
+        <label class="field-label" for="password">Password</label>
+        <input
+          id="password"
+          class="vault-input"
+          type="password"
+          placeholder="Enter password"
+          autocomplete="off"
+        >
+
+        <button class="login-btn" type="submit">Sign In</button>
+      </form>
+
+      <p id="login-msg" class="login-msg"></p>
+      <button id="back-btn" class="back-btn" type="button">Back to Notes</button>
+    </div>
+  </section>
+
+  <script src="script.js"></script>
+</body>
+</html>
