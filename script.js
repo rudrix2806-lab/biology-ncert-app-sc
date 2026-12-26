@@ -109,7 +109,7 @@ function subscribeMessages() {
   });
 }
 async function enterChat(user) {
-  currentUser = user; currentName = getDisplayName(user); chatUserLabel.textContent = currentName; showChat(); if (window.BioCall) window.BioCall.connect(sb, currentUser, currentName); if (window.BioPresence) window.BioPresence.connect(sb, currentUser, currentName);
+  currentUser = user; currentName = getDisplayName(user); chatUserLabel.textContent = currentName; showChat(); if (window.BioCall) window.BioCall.connect(sb, currentUser, currentName); if (window.BioVoice) window.BioVoice.connect(sb, currentUser, currentName); if (window.BioPresence) window.BioPresence.connect(sb, currentUser, currentName);
   if (loadedForUserId !== user.id) { loadedForUserId = user.id; await loadMessages(); subscribeMessages(); } else scrollToBottom();
 }
 function renderChapters(query = "") {
@@ -145,7 +145,7 @@ backBtn.addEventListener("click", () => { document.getElementById("password").va
 chatBackBtn.addEventListener("click", showStudy);
 videoBtn.addEventListener("click", () => { if (window.BioCall) window.BioCall.start(sb, currentUser, currentName); else showToast("Call loading..."); });
 logoutBtn.addEventListener("click", async () => {
-  if (realtimeChannel && sb) { sb.removeChannel(realtimeChannel); realtimeChannel = null; } if (window.BioCall) window.BioCall.disconnect(); if (window.BioPresence) window.BioPresence.disconnect();
+  if (realtimeChannel && sb) { sb.removeChannel(realtimeChannel); realtimeChannel = null; } if (window.BioCall) window.BioCall.disconnect(); if (window.BioVoice) window.BioVoice.disconnect(); if (window.BioPresence) window.BioPresence.disconnect();
   if (sb) { try { await sb.auth.signOut(); } catch (_) {} }
   currentUser = null; currentName = ""; loadedForUserId = null; renderedIds.clear(); lastDateKey = "";
   chatMessagesEl.innerHTML = ""; chatInput.value = ""; chatInput.style.height = "auto";

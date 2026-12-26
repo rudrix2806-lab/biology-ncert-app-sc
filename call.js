@@ -3,7 +3,7 @@
   var sb = null, user = null, myName = "member", myId = null;
   var ch = null, ready = false, waiters = [];
   var inCall = false, starting = false, callId = null, incomingId = null, ignoredId = null;
-  var localStream = null, facing = "user", micOn = true, camOn = true;
+  var localStream = null, facing = "user", micOn = true, camOn = true, chatObs = null;
   var pcs = {}, names = {}, iceQ = {}, ringTimer = null, ringCount = 0, ui = null;
 
   function makeUI() {
@@ -14,14 +14,70 @@
     document.body.appendChild(ban);
     var ov = document.createElement("div");
     ov.className = "bc-overlay hidden";
-    ov.innerHTML = '<div class="bc-head"><div class="bc-title">Group Call</div><div class="bc-status">Connecting...</div></div><div class="bc-grid"><div class="bc-wait">Calling members...</div></div><div class="bc-local"><video autoplay playsinline muted class="mirror"></video></div><div class="bc-controls"><button type="button" class="bc-btn bc-mic">Mic On</button><button type="button" class="bc-btn bc-cam">Cam On</button><button type="button" class="bc-btn bc-flip">Flip</button><button type="button" class="bc-btn bc-end">End</button></div>';
+    ov.innerHTML =
+      '<div class="bc-head"><div class="bc-title">Group Call</div><div class="bc-status">Connecting...</div></div>' +
+      '<div class="bc-grid"><div class="bc-wait">Calling members...</div></div>' +
+      '<div class="bc-local"><video autoplay playsinline muted class="mirror"></video></div>' +
+      '<div class="bc-chatbox"><div class="bc-chatlog"></div><form class="bc-chatform" autocomplete="off"><input type="text" class="bc-chatinput" placeholder="Message silently..."><button type="submit" class="bc-chatsend">Send</button></form></div>' +
+      '<div class="bc-controls"><button type="button" class="bc-btn bc-mic">Mic On</button><button type="button" class="bc-btn bc-cam">Cam On</button><button type="button" class="bc-btn bc-flip">Flip</button><button type="button" class="bc-btn bc-chattoggle on">Chat</button><button type="button" class="bc-btn bc-end">End</button></div>';
     document.body.appendChild(ov);
-    ui = { ban: ban, btext: ban.querySelector(".bc-btext"), ov: ov, status: ov.querySelector(".bc-status"), grid: ov.querySelector(".bc-grid"), wait: ov.querySelector(".bc-wait"), localVid: ov.querySelector(".bc-local video"), mic: ov.querySelector(".bc-mic"), cam: ov.querySelector(".bc-cam"), flip: ov.querySelector(".bc-flip"), end: ov.querySelector(".bc-end") };
+    ui = {
+      ban: ban, btext: ban.querySelector(".bc-btext"), ov: ov,
+      status: ov.querySelector(".bc-status"), grid: ov.querySelector(".bc-grid"),
+      wait: ov.querySelector(".bc-wait"), localVid: ov.querySelector(".bc-local video"),
+      chatbox: ov.querySelector(".bc-chatbox"), chatlog: ov.querySelector(".bc-chatlog"),
+      chatform: ov.querySelector(".bc-chatform"), chatinput: ov.querySelector(".bc-chatinput"),
+      mic: ov.querySelector(".bc-mic"), cam: ov.querySelector(".bc-cam"),
+      flip: ov.querySelector(".bc-flip"), chattoggle: ov.querySelector(".bc-chattoggle"),
+      end: ov.querySelector(".bc-end")
+    };
     ban.querySelector(".bc-join").onclick = function () { ban.classList.add("hidden"); if (sb && user) start(sb, user, myName, incomingId); };
     ban.querySelector(".bc-dec").onclick = function () { ignoredId = incomingId; ban.classList.add("hidden"); };
-    ui.mic.onclick = toggleMic; ui.cam.onclick = toggleCam; ui.flip.onclick = flipCam; ui.end.onclick = function () { endCall(true); };
+    ui.mic.onclick = toggleMic; ui.cam.onclick = toggleCam; ui.flip.onclick = flipCam;
+    ui.chattoggle.onclick = function () {
+      var hidden = ui.chatbox.classList.toggle("hidden");
+      ui.chattoggle.classList.toggle("on", !hidden);
+      if (!hidden) syncChat();
+    };
+    ui.chatform.onsubmit = function (e) {
+      e.preventDefault();
+      var val = (ui.chatinput.value || "").trim();
+      if (!val) return;
+      var mi = document.getElementById("chat-input"), mf = document.getElementById("chat-form");
+      if (!mi || !mf) { toast("Chat box nahi mila."); return; }
+      if (mi.disabled) { toast("Wait, message send ho raha hai."); return; }
+      mi.value = val;
+      if (typeof mf.requestSubmit === "function") mf.requestSubmit();
+      else mf.dispatchEvent(new Event("submit", { cancelable: true, bubbles: true }));
+      ui.chatinput.value = "";
+    };
+    ui.end.onclick = function () { endCall(true); };
     return ui;
   }
+  function syncChat() {
+    if (!ui || !ui.chatlog) return;
+    var src = document.getElementById("chat-messages");
+    if (!src) return;
+    ui.chatlog.innerHTML = "";
+    var items = src.children, s = Math.max(0, items.length - 18);
+    for (var i = s; i < items.length; i++) {
+      var cl = items[i].cloneNode(true);
+      if (cl.removeAttribute) cl.removeAttribute("id");
+      var ids = cl.querySelectorAll ? cl.querySelectorAll("[id]") : [];
+      for (var j = 0; j < ids.length; j++) ids[j].removeAttribute("id");
+      ui.chatlog.appendChild(cl);
+    }
+    ui.chatlog.scrollTop = ui.chatlog.scrollHeight;
+  }
+  function startChatObs() {
+    stopChatObs(); syncChat();
+    var src = document.getElementById("chat-messages");
+    if (src && window.MutationObserver) {
+      chatObs = new MutationObserver(syncChat);
+      chatObs.observe(src, { childList: true });
+    }
+  }
+  function stopChatObs() { if (chatObs) { chatObs.disconnect(); chatObs = null; } }
   function setStatus(t) { if (ui) ui.status.textContent = t; }
   function toast(t) {
     if (typeof window.showToast === "function") { window.showToast(t); return; }
@@ -138,13 +194,16 @@
   function start(client, usr, name, joinId) {
     if (inCall || starting) return;
     if (!client || !usr) { toast("Pehle login karo."); return; }
-    starting = true; makeUI(); ui.ban.classList.add("hidden"); ui.ov.classList.remove("hidden"); setStatus("Starting mic/camera...");
+    if (window.BioVoice && window.BioVoice.end) window.BioVoice.end(true);
+    starting = true; makeUI(); ui.ban.classList.add("hidden"); ui.ov.classList.remove("hidden");
+    ui.chatbox.classList.remove("hidden"); ui.chattoggle.classList.add("on");
+    startChatObs(); setStatus("Starting mic/camera...");
     connect(client, usr, name).then(function (ok) {
       if (!starting) return;
       if (!ok) { toast("Call channel connect nahi hua."); endCall(false); return; }
       return getMedia().then(function (stream) {
         if (!starting) { stream.getTracks().forEach(function (t) { t.stop(); }); return; }
-        localStream = stream; inCall = true; micOn = true; facing = "user";
+        localStream = stream; inCall = true; starting = false; micOn = true; facing = "user";
         callId = joinId || (Date.now().toString(36) + Math.random().toString(36).slice(2, 5));
         ui.localVid.srcObject = stream; ui.localVid.className = "mirror";
         ui.mic.textContent = "Mic On"; ui.mic.classList.remove("off");
@@ -185,16 +244,17 @@
     }).catch(function () { toast("Camera flip fail."); });
   }
   function endCall(notify) {
-    stopRing(); starting = false;
+    stopRing(); stopChatObs(); starting = false;
     if (notify && callId) send({ t: "bye", from: myId, callId: callId });
     inCall = false; callId = null; Object.keys(pcs).forEach(dropPeer);
     if (localStream) { localStream.getTracks().forEach(function (t) { t.stop(); }); localStream = null; }
     if (ui) { ui.localVid.srcObject = null; ui.ov.classList.add("hidden"); }
   }
   function disconnect() {
-    endCall(true); if (ui) ui.ban.classList.add("hidden");
-    if (ch && sb) sb.removeChannel(ch);
+    endCall(true); incomingId = null; ignoredId = null; if (ui) ui.ban.classList.add("hidden");
+    if (ch && sb) { try { sb.removeChannel(ch); } catch (e) {} }
     ch = null; ready = false; waiters = []; myId = null;
   }
+  window.addEventListener("pagehide", function () { if (inCall) endCall(true); });
   window.BioCall = { connect: connect, start: start, end: endCall, disconnect: disconnect };
 })();
