@@ -9,7 +9,7 @@ body.vault-mode { background: #09090b; color: #f5f2e8; }
 .search-input { width: 100%; padding: 11px 14px; font-size: 15px; border: 1px solid #d5ddd9; border-radius: 10px; outline: none; margin-bottom: 14px; background: #f8faf9; }
 .search-input:focus { border-color: #146c43; background: #fff; }
 .chapter-list { display: flex; flex-direction: column; gap: 10px; padding-bottom: 24px; }
-.chapter-card { width: 100%; text-align: left; display: flex; align-items: center; gap: 12px; padding: 13px 14px; background: #fff; border: 1px solid #e5eae7; border-radius: 12px; color: inherit; cursor: pointer; }
+.chapter-card { text-decoration: none; width: 100%; text-align: left; display: flex; align-items: center; gap: 12px; padding: 13px 14px; background: #fff; border: 1px solid #e5eae7; border-radius: 12px; color: inherit; cursor: pointer; }
 .chapter-card:active { background: #f2f7f4; }
 .chapter-num { flex-shrink: 0; width: 34px; height: 34px; border-radius: 9px; background: #e9f5ef; color: #146c43; font-size: 14px; font-weight: 700; display: grid; place-items: center; }
 .chapter-info { min-width: 0; }

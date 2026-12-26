@@ -118,13 +118,13 @@ function renderChapters(query = "") {
   listEl.innerHTML = "";
   if (filtered.length === 0) { const e = document.createElement("p"); e.className = "empty-state"; e.textContent = "Koi chapter nahi mila."; listEl.appendChild(e); return; }
   filtered.forEach((ch) => {
-    const card = document.createElement("button"); card.type = "button"; card.className = "chapter-card";
+    const card = document.createElement("a"); card.className = "chapter-card"; card.href = `pdfs/ch${String(ch.num).padStart(2, "0")}.pdf`; card.target = "_blank"; card.rel = "noopener noreferrer";
     const num = document.createElement("span"); num.className = "chapter-num"; num.textContent = String(ch.num);
     const info = document.createElement("div"); info.className = "chapter-info";
     const name = document.createElement("div"); name.className = "chapter-title"; name.textContent = ch.title;
     const unit = document.createElement("div"); unit.className = "chapter-unit"; unit.textContent = ch.unit;
     info.appendChild(name); info.appendChild(unit); card.appendChild(num); card.appendChild(info);
-    card.addEventListener("click", () => showToast(`Ch ${ch.num} PDF Phase 3 mein judega.`));
+    card.addEventListener("click", () => showToast(`Ch ${ch.num} PDF khul raha hai...`));
     listEl.appendChild(card);
   });
 }
